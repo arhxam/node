@@ -7,6 +7,7 @@
 #include "v8.h"
 
 #include <map>
+#include <string_view>
 
 namespace node {
 
@@ -27,6 +28,7 @@ class Dotenv {
 
   void ParseContent(const std::string_view content);
   ParseResult ParsePath(const std::string_view path);
+  bool GetValue(std::string_view key, std::string* value) const;
   void AssignNodeOptionsIfAvailable(std::string* node_options) const;
   v8::Maybe<void> SetEnvironment(Environment* env);
   v8::MaybeLocal<v8::Object> ToObject(Environment* env) const;

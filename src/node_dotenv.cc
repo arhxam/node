@@ -352,11 +352,18 @@ Dotenv::ParseResult Dotenv::ParsePath(const std::string_view path) {
   return ParseResult::Valid;
 }
 
-void Dotenv::AssignNodeOptionsIfAvailable(std::string* node_options) const {
-  auto match = store_.find("NODE_OPTIONS");
+bool Dotenv::GetValue(std::string_view key, std::string* value) const {
+  auto match = store_.find(std::string(key));
+  if (match == store_.end()) return false;
 
-  if (match != store_.end()) {
-    *node_options = " " + match->second;
+  *value = match->second;
+  return true;
+}
+
+void Dotenv::AssignNodeOptionsIfAvailable(std::string* node_options) const {
+  std::string value;
+  if (GetValue("NODE_OPTIONS", &value)) {
+    *node_options = " " + value;
   }
 }
 

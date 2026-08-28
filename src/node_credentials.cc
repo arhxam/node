@@ -67,11 +67,11 @@ static bool HasOnly(int capability) {
 }
 #endif
 
-// Look up the environment variable and allow the lookup if the current
-// process only has the capability CAP_NET_BIND_SERVICE set. If the current
-// process does not have any capabilities set and the process is running as
-// setuid root then lookup will not be allowed.
-bool SafeGetenv(const char* key, std::string* text, Environment* env) {
+// Allow access to environment variables if the current process only has the
+// capability CAP_NET_BIND_SERVICE set. If the current process does not have
+// any capabilities set and the process is running as setuid root then access
+// will not be allowed.
+bool SafeGetenvAllowed() {
 #if !defined(__CloudABI__) && !defined(_WIN32)
 #if defined(__linux__)
   if ((!HasOnly(CAP_NET_BIND_SERVICE) && linux_at_secure()) ||
@@ -81,6 +81,12 @@ bool SafeGetenv(const char* key, std::string* text, Environment* env) {
 #endif
     return false;
 #endif
+
+  return true;
+}
+
+bool SafeGetenv(const char* key, std::string* text, Environment* env) {
+  if (!SafeGetenvAllowed()) return false;
 
   // Fallback to system environment which reads the real environment variable
   // through uv_os_getenv.

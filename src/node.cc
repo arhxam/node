@@ -1254,8 +1254,12 @@ InitializeOncePerProcessInternal(const std::vector<std::string>& args,
 #endif  // !defined(OPENSSL_IS_BORINGSSL)
     {
       std::string extra_ca_certs;
-      if (credentials::SafeGetenv("NODE_EXTRA_CA_CERTS", &extra_ca_certs))
+      if (credentials::SafeGetenv("NODE_EXTRA_CA_CERTS", &extra_ca_certs) ||
+          (credentials::SafeGetenvAllowed() &&
+           per_process::dotenv_file.GetValue("NODE_EXTRA_CA_CERTS",
+                                             &extra_ca_certs))) {
         crypto::UseExtraCaCerts(extra_ca_certs);
+      }
     }
 #endif  // HAVE_OPENSSL
   }
